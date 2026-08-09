@@ -1,45 +1,63 @@
 ---
 name: pyside6-testing
-description: Use when implementing or validating a PySide6 GUI where widgets, layouts, signals, keyboard input, or user interactions may fail even though imports or non-GUI tests pass.
+description: Use when implementing or validating a PySide6 GUI where widgets, state transitions, signals, lifecycle events, keyboard input, or user interactions may fail despite passing imports or backend tests.
 ---
 
 # PySide6 Testing
 
-## Three independent validation layers
+## Four validation layers
 
-A PySide6 application is complete only when all applicable layers pass:
+A GUI is complete only when applicable layers pass:
 
-1. **logic** — domain/backend behavior;
-2. **GUI structure** — widgets and layouts exist and are visible;
-3. **GUI interaction** — clicks/keys actually change state and execute actions.
+1. **logic** — backend/domain behavior;
+2. **structure** — widgets and layouts are attached and visible;
+3. **interaction** — real clicks and keys execute behavior;
+4. **state/lifecycle** — transitions and startup/shutdown effects are correct.
 
-`QApplication` starting without an exception proves only startup.
+`QApplication` staying open proves startup only.
 
 ## Structural checks
 
-For `QMainWindow`, verify the UI is attached correctly:
+For `QMainWindow` verify:
 
-- a central widget exists when the design requires one;
+- a central widget exists when required;
 - layouts belong to widgets, not directly to `QMainWindow`;
-- `setCentralWidget(...)` is called;
-- expected widgets are added to layouts;
-- QSS does not accidentally hide controls.
+- `setCentralWidget(...)` is used;
+- expected widgets are in layouts;
+- QSS does not hide controls.
 
-Do not accept widget counts alone as proof that controls render.
+## Real interaction
 
-## Signal/slot checks
+Prefer `QTest` or equivalent real widget interaction over direct handler calls.
 
-Test actual signals. A common PySide6 pitfall is `QPushButton.clicked(bool)`.
+Test critical end-to-end flows through buttons or keys and assert visible state.
 
-Unsafe capture:
+## State-dependent behavior
+
+When controls behave differently by state, explicitly test transitions such as:
+
+```text
+INITIAL -> EDITING -> RESULT
+INITIAL -> EDITING -> ERROR
+RESULT -> new input
+ERROR -> clear/backspace
+```
+
+Typical states are `INITIAL`, `EDITING`, `RESULT`, and `ERROR`.
+
+Test both behavior and displayed text.
+
+## Qt signal pitfall
+
+`QPushButton.clicked` emits `checked: bool`.
+
+Unsafe:
 
 ```python
 button.clicked.connect(lambda value=text: handler(value))
 ```
 
-The emitted `checked` boolean may replace `value`.
-
-Use a signature that explicitly consumes the signal argument, for example:
+Safer:
 
 ```python
 button.clicked.connect(
@@ -47,44 +65,45 @@ button.clicked.connect(
 )
 ```
 
-Audit similar lambdas only when they receive Qt signal arguments; do not refactor unrelated handlers.
+Audit only handlers affected by emitted signal arguments.
 
-## Automated interaction
+## Lifecycle integrity
 
-Prefer real widget interaction over directly calling handler methods. Use Qt/PySide6 testing facilities available in the project, such as `QTest`, to click buttons and send keys.
+Startup and shutdown side effects should normally occur once per session.
 
-At minimum test critical flows, for example:
+Check duplicate paths such as:
+
+- `closeEvent`;
+- `QApplication.aboutToQuit`;
+- `finally`;
+- destructors;
+- duplicate signal connections.
+
+If logging lifecycle events, verify exactly one START and one CLOSE per session.
+
+## Manual evidence becomes automation
+
+If a user finds a GUI failure manually:
+
+1. reproduce it with the same interaction;
+2. add a GUI regression test for that exact flow;
+3. fix it;
+4. retain the test.
+
+Do not generalize PASS from a similar flow.
+
+## Completion report
+
+Prefer exact cases:
 
 ```text
-button click -> visible display/state change
-multi-button sequence -> expected state
-action button -> expected result
-clear/backspace -> expected state
-keyboard shortcut -> expected action
+25.5 - 0.5 -> 25            PASS
+ERROR + Backspace -> 0      PASS
+10 % 100 -> 10              PASS
+START count/session -> 1    PASS
+CLOSE count/session -> 1    PASS
 ```
 
-Tests should run without human interaction when practical.
+Then report the full suite and compile/import checks.
 
-## Manual/functional smoke test
-
-After automated tests, launch the application and verify the primary user flow. For a calculator-like GUI, this means controls are visible and a representative calculation works through actual controls.
-
-Do not report:
-
-```text
-GUI: OK
-```
-
-merely because the process stayed open.
-
-## Completion
-
-Before declaring success:
-
-- backend tests pass;
-- GUI interaction tests pass;
-- syntax/import checks pass;
-- no traceback appears during representative interaction;
-- the actual user-facing flow works.
-
-Report which layers were tested. If visual behavior was not verified, state that explicitly.
+If visual or interactive behavior was not tested, state that explicitly.

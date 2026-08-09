@@ -1,29 +1,27 @@
 # Qwen profile
 
-Use this profile only as an adjustment to `local-model-workflow`. These are observed tendencies, not guarantees for every Qwen release or quantization.
+Use this only as an adjustment to `local-model-workflow`. These are observed tendencies, not guarantees for every Qwen release or quantization.
 
 ## Useful defaults
 
-- Prefer concrete, binary completion criteria: **pass -> advance; fail -> fix one cause**.
-- Keep the active plan small: usually 5–8 microtasks.
-- State explicitly that completing one microtask does not end the turn.
-- Require real `plan_tracker` updates; Qwen may narrate completion without changing tracker state.
-- After a plan reaches 100%, create a new correction plan for newly discovered work.
-- Tell the model not to refactor code that already satisfies a requirement and passes its test.
-- Avoid making it investigate settled basics unless a real error points there.
-- Use root-cause debugging only after a reproducible failure exists.
-- Prefer focused tests during implementation and full regression at checkpoints.
-- Check context preventively; do not wait for overflow.
+- Prefer binary criteria: **pass -> advance; fail -> fix one cause**.
+- Keep only 5–8 active tasks.
+- State explicitly that completing one task does not end the turn.
+- Require real `plan_tracker` updates.
+- Replace a completed tracker when a new user request or correction begins.
+- Do not refactor code that already satisfies its requirement and test.
+- Prefer focused tests during work and full regression at checkpoints.
+- Check context preventively rather than waiting for overflow.
 
-## Common failure patterns observed
+## Common failure patterns
 
 ### Overthinking
 
-Qwen may question an already-correct library, API, or architectural choice. Redirect to the smallest evidence-producing action.
+Qwen may reconsider an already-working library, API, or architecture. Redirect to the smallest evidence-producing action.
 
 ### Status without execution
 
-It may write “next task” and end the turn. Require:
+Require:
 
 ```text
 complete -> tracker update -> next in_progress -> execute immediately
@@ -31,12 +29,24 @@ complete -> tracker update -> next in_progress -> execute immediately
 
 ### Tracker drift
 
-Prose and the visual task tracker may disagree. Treat the actual tracker as authoritative and update it explicitly.
+Narration and tracker state may disagree. Treat the actual tracker as authoritative and update it.
 
-### False completion from weak validation
+### Test-result overgeneralization
 
-A passing backend test suite does not prove a GUI works. Require validation at the layer the user actually interacts with.
+Qwen may report a requirement as covered because related tests pass.
+
+For critical behavior require:
+
+```text
+exact input -> exact execution path -> exact expected output
+```
+
+Do not extrapolate PASS from nearby tests or total pass count.
+
+### False completion
+
+A backend suite does not prove GUI behavior. User screenshots, logs, or reproducible manual failures override earlier completion claims and should become regression tests.
 
 ### Context accumulation
 
-Long tool logs, repeated file reads, and large up-front plans can consume the window quickly. Use small batches plus preventive compaction.
+Large plans, repeated reads, and long logs consume context quickly. Use small batches and preventive compaction.
