@@ -16,17 +16,18 @@ pi install git:github.com/yasumitsuru/pi-local-model-skills-by-yasu
 /skill:pyside6-testing
 ```
 
-## v0.2.0
+## v0.3.0
 
-Atualizações baseadas em falhas reais observadas durante o projeto:
+Esta versão reforça a disciplina de evidência aprendida durante testes e releases reais:
 
-- novo pedido/correção substitui um `plan_tracker` antigo já concluído;
-- nova fase de correção recebe um novo plano curto de 5–8 tarefas;
-- evidência do usuário por teste manual, log ou screenshot prevalece sobre PASS anterior;
-- bug manual que escapou dos testes deve virar regressão automatizada exata;
-- cobertura é validada por comportamento, não pela quantidade total de testes;
-- PySide6 testa estados da GUI e eventos de lifecycle explicitamente;
-- o perfil Qwen trata generalização indevida de resultados de testes.
+- `build exit 0` não prova que o artefato executa;
+- arquivo existente não prova runtime funcional;
+- código inalterado não pode virar automaticamente `PASS`;
+- um novo rebuild invalida evidência de runtime do binário anterior;
+- o artefato final empacotado deve receber smoke test próprio;
+- itens não executados permanecem `UNVERIFIED`;
+- logs e reproduções reais podem comprovar fluxos end-to-end;
+- o perfil Qwen trata explicitamente **evidence inflation**.
 
 ## Estrutura
 
@@ -46,13 +47,11 @@ O diretório convencional `skills/` é usado para descoberta pelo Pi.
 
 ## Perfis
 
-O workflow principal é genérico. Ajustes específicos ficam em arquivos auxiliares, começando por:
+O workflow principal é genérico. Ajustes específicos ficam em:
 
 ```text
 skills/local-model-workflow/profiles/qwen.md
 ```
-
-Outros perfis podem ser adicionados futuramente sem duplicar a skill principal.
 
 ## Licença
 

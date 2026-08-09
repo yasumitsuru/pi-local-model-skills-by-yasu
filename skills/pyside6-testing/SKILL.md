@@ -1,18 +1,19 @@
 ---
 name: pyside6-testing
-description: Use when implementing or validating a PySide6 GUI where widgets, state transitions, signals, lifecycle events, keyboard input, or user interactions may fail despite passing imports or backend tests.
+description: Use when implementing or validating a PySide6 GUI where widgets, state transitions, signals, lifecycle events, packaged executables, keyboard input, or user interactions may fail despite passing imports, builds, or backend tests.
 ---
 
 # PySide6 Testing
 
-## Four validation layers
+## Validation layers
 
 A GUI is complete only when applicable layers pass:
 
 1. **logic** — backend/domain behavior;
-2. **structure** — widgets and layouts are attached and visible;
-3. **interaction** — real clicks and keys execute behavior;
-4. **state/lifecycle** — transitions and startup/shutdown effects are correct.
+2. **structure** — widgets/layouts are attached and visible;
+3. **interaction** — real clicks/keys execute behavior;
+4. **state/lifecycle** — transitions and startup/shutdown effects are correct;
+5. **packaged runtime** — the final frozen/release artifact actually starts and behaves correctly.
 
 `QApplication` staying open proves startup only.
 
@@ -20,7 +21,7 @@ A GUI is complete only when applicable layers pass:
 
 For `QMainWindow` verify:
 
-- a central widget exists when required;
+- central widget exists when required;
 - layouts belong to widgets, not directly to `QMainWindow`;
 - `setCentralWidget(...)` is used;
 - expected widgets are in layouts;
@@ -29,12 +30,11 @@ For `QMainWindow` verify:
 ## Real interaction
 
 Prefer `QTest` or equivalent real widget interaction over direct handler calls.
-
-Test critical end-to-end flows through buttons or keys and assert visible state.
+Test critical flows through buttons/keys and assert visible state.
 
 ## State-dependent behavior
 
-When controls behave differently by state, explicitly test transitions such as:
+Explicitly test transitions such as:
 
 ```text
 INITIAL -> EDITING -> RESULT
@@ -42,8 +42,6 @@ INITIAL -> EDITING -> ERROR
 RESULT -> new input
 ERROR -> clear/backspace
 ```
-
-Typical states are `INITIAL`, `EDITING`, `RESULT`, and `ERROR`.
 
 Test both behavior and displayed text.
 
@@ -69,7 +67,7 @@ Audit only handlers affected by emitted signal arguments.
 
 ## Lifecycle integrity
 
-Startup and shutdown side effects should normally occur once per session.
+Startup/shutdown side effects should normally occur once per session.
 
 Check duplicate paths such as:
 
@@ -79,14 +77,50 @@ Check duplicate paths such as:
 - destructors;
 - duplicate signal connections.
 
-If logging lifecycle events, verify exactly one START and one CLOSE per session.
+If logging lifecycle events, verify one START and one CLOSE per session.
+
+## Packaged/frozen artifact
+
+For PyInstaller or another packager:
+
+```text
+build succeeded != GUI runtime verified
+EXE exists       != EXE started
+console=False    != observed absence of console
+source unchanged != packaged runtime verified
+```
+
+After the **last rebuild**, smoke-test the exact final executable.
+
+When applicable validate:
+
+- process starts;
+- GUI becomes visible;
+- representative controls work;
+- no unexpected console appears;
+- runtime resources resolve;
+- logging/runtime side effects occur;
+- normal close produces expected lifecycle event.
+
+If a final rebuild changes metadata, bundling, resources, spec, or packaging configuration, rerun the smoke test even when application source files were untouched.
+
+## Logs as runtime evidence
+
+A session log can provide strong evidence that the packaged application:
+
+- started;
+- received the tested inputs;
+- executed a calculation;
+- closed normally.
+
+Use it as evidence only for events it actually records. A log cannot by itself prove visual layout quality unless that was separately observed.
 
 ## Manual evidence becomes automation
 
 If a user finds a GUI failure manually:
 
-1. reproduce it with the same interaction;
-2. add a GUI regression test for that exact flow;
+1. reproduce the same interaction;
+2. add a GUI regression test;
 3. fix it;
 4. retain the test.
 
@@ -94,7 +128,7 @@ Do not generalize PASS from a similar flow.
 
 ## Completion report
 
-Prefer exact cases:
+Prefer exact observed cases:
 
 ```text
 25.5 - 0.5 -> 25            PASS
@@ -104,6 +138,12 @@ START count/session -> 1    PASS
 CLOSE count/session -> 1    PASS
 ```
 
-Then report the full suite and compile/import checks.
+For packaged artifacts, explicitly report:
 
-If visual or interactive behavior was not tested, state that explicitly.
+```text
+final artifact startup      PASS/FAIL/UNVERIFIED
+GUI visible                 PASS/FAIL/UNVERIFIED
+runtime log created         PASS/FAIL/UNVERIFIED
+```
+
+Never promote build success or static inspection to runtime PASS.
