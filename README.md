@@ -70,6 +70,8 @@ Crie uma calculadora desktop em Python + PySide6.
 
 As skills têm responsabilidades separadas para manter o contexto enxuto.
 
+O pacote usa o diretório convencional `skills/`, que o Pi pode descobrir automaticamente; por isso a versão 0.1.1 não precisa declarar `pi.skills` no `package.json`.
+
 ## Gerenciamento de contexto
 
 `local-model-workflow` aproveita as tools da extensão `pi-context-tools` quando elas estiverem disponíveis:

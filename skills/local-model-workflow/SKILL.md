@@ -94,4 +94,4 @@ Do not perform a final “cleanup refactor” after everything passes.
 
 ## Model profiles
 
-Profiles are optional refinements, not replacements for this workflow. If the active model belongs to the Qwen family and Qwen-specific behavior is relevant, consult `profiles/qwen.md`.
+Profiles are optional refinements, not replacements for this workflow. If the active model belongs to the Qwen family and Qwen-specific behavior is relevant, consult the [Qwen profile](profiles/qwen.md).

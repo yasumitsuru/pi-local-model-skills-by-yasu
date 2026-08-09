@@ -1,6 +1,6 @@
 {
   "name": "pi-local-model-skills-by-yasu",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Pi Agent skills for reliable local-model coding workflows, Python testing, and PySide6 GUI testing.",
   "license": "MIT",
   "keywords": [
@@ -15,8 +15,5 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/yasumitsuru/pi-local-model-skills-by-yasu.git"
-  },
-  "pi": {
-    "skills": ["./skills"]
   }
 }
