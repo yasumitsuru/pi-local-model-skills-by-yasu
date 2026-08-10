@@ -1,33 +1,40 @@
 # Changelog
 
-## 0.3.0 — 2026-08-09
+## 0.4.0 — 2026-08-10
 
 ### local-model-workflow
-- Limites explícitos de evidência.
-- Build, existência de arquivo e inspeção estática não provam runtime.
-- Um rebuild final invalida smoke test de artefato anterior.
-- `UNVERIFIED` permanece `UNVERIFIED` até existir evidência real.
-- Relatórios distinguem fato observado de inferência.
+- Adicionado Environment Gate.
+- Evidência classificada por camada de execução.
+- Falha de ambiente separada de bug da aplicação.
+- Reforço: batch concluído não significa objetivo global concluído.
+- Test environment hygiene para janelas, dialogs e processos.
+- `PROJECT_STATE.md` para recuperação de sessões longas.
+
+### desktop-app-testing
+- Nova skill genérica para Electron, PySide6, Flet, Tkinter e outros apps desktop.
+- Diferencia DESKTOP_RUNTIME, PACKAGED_RUNTIME e TARGET_OS.
+- Caixa visual de erro conta como FAIL.
+- Cleanup seguro por PID/process tree.
+- Artefato final deve ser testado após o último rebuild.
 
 ### python-testing
-- Cada resultado declara a camada realmente exercitada.
-- Testes Python não validam automaticamente executáveis empacotados.
-- Evidência de um artefato antigo não é reutilizada após rebuild.
-
-### pyside6-testing
-- Validação explícita de GUI empacotada/frozen.
-- O binário final recebe smoke test após o último rebuild.
-- Logs podem ser evidência complementar de fluxo end-to-end.
-- Build `exit 0` e EXE existente não substituem abertura real da GUI.
+- Resultado de teste registra ambiente de execução.
+- WSL/Linux não valida automaticamente runtime Windows específico.
 
 ### Qwen profile
-- Novo padrão observado: evidence inflation.
-- Inferências como “código não mudou” não podem ser promovidas para PASS de runtime.
+- Novo padrão: recognized-cause loop.
+- Novo padrão: environment workaround drift.
+- WSL execution não pode ser promovido para Windows runtime PASS.
+
+## 0.3.0 — 2026-08-09
+
+- Evidence boundaries.
+- Final-artifact rule.
+- Evidence inflation no perfil Qwen.
+- Logs podem servir como evidência end-to-end quando registram o evento real.
 
 ## 0.2.0 — 2026-08-09
 
-- Reset de tracker concluído em nova solicitação.
+- Reset do tracker em nova solicitação.
 - Evidência do usuário prevalece sobre PASS anterior.
 - Bugs manuais viram regressões exatas.
-- Cobertura é avaliada por comportamento.
-- Estados e lifecycle de GUI são testados explicitamente.

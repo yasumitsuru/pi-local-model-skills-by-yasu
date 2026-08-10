@@ -1,6 +1,6 @@
 # pi-local-model-skills-by-yasu
 
-Skills para o **Pi Agent** focadas em modelos locais, execução incremental, testes reais e controle preventivo de contexto.
+Skills para o **Pi Agent** focadas em modelos locais, execução incremental, testes reais, desktop runtime e controle preventivo de contexto.
 
 ## Instalação
 
@@ -14,20 +14,26 @@ pi install git:github.com/yasumitsuru/pi-local-model-skills-by-yasu
 /skill:local-model-workflow
 /skill:python-testing
 /skill:pyside6-testing
+/skill:desktop-app-testing
 ```
 
-## v0.3.0
+## v0.4.0
 
-Esta versão reforça a disciplina de evidência aprendida durante testes e releases reais:
+A versão 0.4.0 adiciona regras para projetos desktop e sessões longas:
 
-- `build exit 0` não prova que o artefato executa;
-- arquivo existente não prova runtime funcional;
-- código inalterado não pode virar automaticamente `PASS`;
-- um novo rebuild invalida evidência de runtime do binário anterior;
-- o artefato final empacotado deve receber smoke test próprio;
-- itens não executados permanecem `UNVERIFIED`;
-- logs e reproduções reais podem comprovar fluxos end-to-end;
-- o perfil Qwen trata explicitamente **evidence inflation**.
+- **Environment Gate**: ambiente requerido vs. ambiente real;
+- WSL/Linux não valida automaticamente runtime Windows;
+- separação entre falha do ambiente e bug da aplicação;
+- classificação de evidência por camada:
+  `SOURCE`, `UNIT`, `API`, `FRONTEND`, `INTEGRATION`,
+  `DESKTOP_RUNTIME`, `PACKAGED_RUNTIME`, `TARGET_OS`;
+- **batch complete != global objective complete**;
+- nova skill `desktop-app-testing`;
+- erro visual conta como `FAIL`;
+- janelas e processos de teste devem ser limpos entre tentativas;
+- cleanup deve preferir PID/process tree pertencente à execução atual;
+- checkpoint persistente `PROJECT_STATE.md` para recuperação de sessão;
+- Qwen: `recognized-cause loop` e `environment workaround drift`.
 
 ## Estrutura
 
@@ -39,18 +45,10 @@ skills/
 │       └── qwen.md
 ├── python-testing/
 │   └── SKILL.md
-└── pyside6-testing/
+├── pyside6-testing/
+│   └── SKILL.md
+└── desktop-app-testing/
     └── SKILL.md
-```
-
-O diretório convencional `skills/` é usado para descoberta pelo Pi.
-
-## Perfis
-
-O workflow principal é genérico. Ajustes específicos ficam em:
-
-```text
-skills/local-model-workflow/profiles/qwen.md
 ```
 
 ## Licença

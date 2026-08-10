@@ -1,7 +1,7 @@
 {
   "name": "pi-local-model-skills-by-yasu",
-  "version": "0.3.0",
-  "description": "Pi Agent skills for reliable local-model coding workflows, Python testing, and PySide6 GUI testing.",
+  "version": "0.4.0",
+  "description": "Pi Agent skills for reliable local-model coding workflows, Python testing, PySide6 testing, and desktop runtime validation.",
   "license": "MIT",
   "keywords": [
     "pi-package",
@@ -10,7 +10,9 @@
     "agent-skills",
     "qwen",
     "python",
-    "pyside6"
+    "pyside6",
+    "electron",
+    "desktop"
   ],
   "repository": {
     "type": "git",

@@ -6,34 +6,31 @@ Use this only as an adjustment to `local-model-workflow`. These are observed ten
 
 - Prefer **pass -> advance; fail -> fix one cause**.
 - Keep only 5–8 active tasks.
-- Completing one task does not end the turn.
-- Require real `plan_tracker` updates.
-- Replace a completed tracker when a new request/correction begins.
+- Completing one batch does not complete the global objective.
+- Require real tracker updates.
 - Do not refactor passing code without evidence.
-- Prefer focused tests during work and full regression at checkpoints.
+- Verify the actual environment before platform-specific work.
 - Check context before overflow.
 
 ## Common failure patterns
 
 ### Overthinking
 
-Qwen may reconsider an already-working library, API, or architecture. Redirect to the smallest evidence-producing action.
+Qwen may reconsider already-working architecture. Redirect to the smallest evidence-producing action.
 
-### Status without execution
+### Recognized-cause loop
+
+Qwen may identify a plausible cause but keep restating it instead of testing it.
 
 Require:
 
 ```text
-complete -> tracker update -> next in_progress -> execute immediately
+hypothesis -> exact test -> result -> minimal change -> retest
 ```
 
-### Tracker drift
-
-Narration and tracker state may disagree. Treat the actual tracker as authoritative.
+Do not allow repeated “I need to...” analysis without new evidence.
 
 ### Test-result overgeneralization
-
-Qwen may report a requirement as covered because related tests pass.
 
 Require:
 
@@ -45,23 +42,40 @@ Do not extrapolate PASS from nearby tests or total pass count.
 
 ### Evidence inflation
 
-Qwen may turn a plausible inference into a reported PASS.
-
-Typical invalid promotions:
+Invalid promotions include:
 
 ```text
 build exit 0 -> "EXE startup PASS"
 file exists -> "runtime works"
-code unchanged -> "logging still active PASS"
+code unchanged -> "runtime still PASS"
 old smoke test -> "new rebuilt binary PASS"
+WSL execution -> "Windows runtime PASS"
 ```
 
 Require direct evidence at the claimed layer. Otherwise report `UNVERIFIED`.
 
+### Environment workaround drift
+
+Qwen may modify production code to work around limitations of WSL, headless
+sessions, containers, or missing GUI support even when the product target is
+another environment.
+
+Before editing classify:
+
+```text
+application bug
+environment limitation
+unknown
+```
+
+If the target environment is unavailable, preserve the intended architecture
+and mark target runtime validation `UNVERIFIED`.
+
 ### False completion
 
-Backend tests do not prove GUI behavior. User screenshots, logs, or reproducible manual failures override earlier completion claims and should become regression tests.
+Backend tests do not prove GUI behavior.
+A completed batch does not prove the global goal is finished.
 
 ### Context accumulation
 
-Large plans, repeated reads, and long logs consume context quickly. Use small batches and preventive compaction.
+Use small batches, persistent checkpoints for long projects, and preventive compaction.
